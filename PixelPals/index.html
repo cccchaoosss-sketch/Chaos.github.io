@@ -1,0 +1,768 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelPals | 赛博养宠</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&display=swap');
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #0d0221;
+      --bg-mid: #150a30;
+      --bg-card: rgba(20, 10, 50, 0.75);
+      --neon-pink: #ff2d95;
+      --neon-cyan: #00ffe0;
+      --neon-blue: #00d4ff;
+      --neon-purple: #b44dff;
+      --text-primary: #e8e0f0;
+      --text-dim: #8878a8;
+      --border-glow: rgba(0, 212, 255, 0.25);
+      --border-pink: rgba(255, 45, 149, 0.3);
+      --shadow-card: 0 4px 32px rgba(0, 212, 255, 0.08);
+      --shadow-hover: 0 8px 48px rgba(0, 212, 255, 0.18);
+      --shadow-neon: 0 0 24px rgba(255, 45, 149, 0.4);
+      --glass-bg: rgba(18, 10, 40, 0.7);
+      --glass-border: rgba(0, 255, 224, 0.12);
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, #0d0221 0%, #150a30 30%, #0a1628 70%, #0d0221 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6;
+      position: relative; overflow-x: hidden;
+    }
+
+    /* animated grid overlay */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 224, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 224, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      animation: gridScroll 20s linear infinite;
+    }
+    @keyframes gridScroll {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 0 64px, 64px 0; }
+    }
+
+    /* floating particles */
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(2px 2px at 15% 25%, var(--neon-cyan), transparent),
+        radial-gradient(2px 2px at 75% 40%, var(--neon-pink), transparent),
+        radial-gradient(1px 1px at 45% 70%, var(--neon-blue), transparent),
+        radial-gradient(2px 2px at 85% 15%, var(--neon-purple), transparent),
+        radial-gradient(1px 1px at 30% 85%, var(--neon-cyan), transparent),
+        radial-gradient(2px 2px at 60% 55%, var(--neon-pink), transparent);
+      animation: particleFloat 8s ease-in-out infinite alternate;
+    }
+    @keyframes particleFloat {
+      0% { opacity: 0.4; transform: translate(0,0); }
+      100% { opacity: 0.8; transform: translate(-4px, -4px); }
+    }
+
+    /* ===== Heading Font ===== */
+    h1, h2, h3, .logo, .detail-name, .pet-name, .modal-tab, .modal-submit,
+    .hero .subtitle, .pets-header .subtitle, .pet-btn, .btn {
+      font-family: 'Orbitron', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    }
+
+    /* ===== Header ===== */
+    header {
+      background: rgba(13, 2, 33, 0.85); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glow);
+      box-shadow: 0 2px 20px rgba(0, 212, 255, 0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .logo {
+      font-size: 1.3rem; font-weight: 700; letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      display: flex; align-items: center; gap: 8px; text-decoration: none;
+      filter: drop-shadow(0 0 12px rgba(0, 255, 224, 0.5));
+      transition: filter 0.3s;
+    }
+    .logo:hover { filter: drop-shadow(0 0 20px rgba(0, 255, 224, 0.8)); }
+    .logo::before { content: "⬡"; -webkit-text-fill-color: var(--neon-cyan); font-size: 1.1rem; }
+
+    /* Nav */
+    nav { display: flex; align-items: center; gap: 4px; }
+    nav ul { list-style: none; display: flex; gap: 4px; margin: 0; }
+    nav a, .nav-btn {
+      text-decoration: none; color: var(--text-dim); font-size: 0.85rem;
+      padding: 8px 18px; border-radius: 6px; transition: all 0.3s;
+      letter-spacing: 1px; cursor: pointer; border: none; background: none;
+      font-family: 'Orbitron', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      position: relative;
+    }
+    nav a::after, .nav-btn::after {
+      content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 2px; background: var(--neon-cyan);
+      border-radius: 1px; transition: width 0.3s;
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+    nav a:hover::after, .nav-btn:hover::after { width: 60%; }
+    nav a:hover, nav a.active, .nav-btn:hover { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0,255,224,0.5); }
+    nav a.active { background: rgba(0, 255, 224, 0.08); font-weight: 600; border: 1px solid rgba(0,255,224,0.2); }
+    nav a.active::after { width: 60%; }
+    nav a:hover, .nav-btn:hover { background: rgba(0, 255, 224, 0.05); }
+
+    .nav-user {
+      font-size: 0.82rem; color: var(--neon-cyan); font-weight: 600;
+      padding: 6px 14px; background: rgba(0,255,224,0.08); border-radius: 6px;
+      margin-left: 8px; display: none; letter-spacing: 1px;
+      border: 1px solid rgba(0,255,224,0.2);
+      font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    .nav-user.show { display: inline-block; }
+
+    /* ===== Page Wrapper ===== */
+    .page-wrapper { flex: 1; position: relative; z-index: 1; }
+    .page { display: none; }
+    .page.active { display: block; animation: pageIn 0.4s ease-out; }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Hero ===== */
+    #home {
+      display: none; align-items: center; justify-content: center;
+      padding: 80px 24px; min-height: calc(100vh - 64px - 56px);
+    }
+    #home.active { display: flex; }
+    .hero {
+      text-align: center; max-width: 640px; width: 100%;
+      background: var(--glass-bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      padding: 64px 44px; box-shadow: 0 8px 48px rgba(0, 212, 255, 0.06);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(255,45,149,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0,212,255,0.06) 0%, transparent 50%);
+      pointer-events: none; animation: heroGlow 6s ease-in-out infinite alternate;
+    }
+    @keyframes heroGlow {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0,255,224,0.12), rgba(255,45,149,0.12));
+      border: 2px solid rgba(0,255,224,0.2);
+      margin-bottom: 28px; font-size: 2.4rem;
+      box-shadow: 0 0 30px rgba(0,255,224,0.15);
+      animation: iconPulse 3s ease-in-out infinite;
+    }
+    @keyframes iconPulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(0,255,224,0.15); }
+      50% { box-shadow: 0 0 50px rgba(255,45,149,0.25); }
+    }
+
+    .hero h1 {
+      font-size: 2.6rem; font-weight: 900; letter-spacing: 6px; margin-bottom: 12px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 0 16px rgba(0,255,224,0.4));
+    }
+    .hero .subtitle { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 28px; letter-spacing: 3px; }
+    .hero .divider {
+      width: 80px; height: 2px; margin: 0 auto 28px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-pink), transparent);
+      border-radius: 1px; box-shadow: 0 0 10px rgba(0,255,224,0.3);
+    }
+    .hero p { color: #9988b8; font-size: 0.95rem; line-height: 1.8; max-width: 460px; margin: 0 auto 36px; }
+    .hero .btn-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* ===== Shared Buttons ===== */
+    .btn {
+      display: inline-block; padding: 13px 34px; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 3px; text-decoration: none; border-radius: 8px; cursor: pointer;
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .btn-primary {
+      color: #fff; background: linear-gradient(135deg, #ff2d95, #b44dff);
+      border: none; box-shadow: 0 0 20px rgba(255,45,149,0.35);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 36px rgba(255,45,149,0.6), 0 0 60px rgba(180,77,255,0.3);
+      transform: translateY(-2px);
+    }
+    .btn-primary:active {
+      animation: neonFlash 0.6s ease-out;
+    }
+    .btn-outline {
+      color: var(--neon-cyan); background: transparent;
+      border: 1px solid rgba(0,255,224,0.4);
+      box-shadow: 0 0 12px rgba(0,255,224,0.08);
+    }
+    .btn-outline:hover {
+      border-color: var(--neon-cyan); color: #fff;
+      background: rgba(0,255,224,0.08);
+      box-shadow: 0 0 24px rgba(0,255,224,0.25);
+      transform: translateY(-2px);
+    }
+
+    @keyframes neonFlash {
+      0% { box-shadow: 0 0 20px rgba(255,45,149,0.35); }
+      30% { box-shadow: 0 0 50px rgba(255,45,149,0.9), 0 0 80px rgba(0,255,224,0.6); }
+      100% { box-shadow: 0 0 20px rgba(255,45,149,0.35); }
+    }
+
+    /* ===== Pet List ===== */
+    #pets { padding: 64px 24px 80px; }
+    .pets-header { text-align: center; margin-bottom: 48px; }
+    .pets-header h2 {
+      font-size: 1.8rem; font-weight: 700; letter-spacing: 4px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .pets-header .subtitle { font-size: 0.85rem; color: var(--text-dim); letter-spacing: 2px; }
+    .pets-header .divider {
+      width: 60px; height: 2px; margin: 14px auto 0;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      border-radius: 1px; box-shadow: 0 0 8px rgba(0,255,224,0.3);
+    }
+
+    .pet-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; max-width: 960px; margin: 0 auto; }
+    @media (max-width:760px) { .pet-grid { grid-template-columns: repeat(2,1fr); gap: 20px; } }
+    @media (max-width:480px) { .pet-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+    .pet-card {
+      background: var(--glass-bg); backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      padding: 32px 20px 24px; text-align: center;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      position: relative; overflow: hidden;
+    }
+    .pet-card::before {
+      content:""; position: absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple));
+      opacity:0; transition: opacity 0.4s;
+    }
+    .pet-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 0 40px rgba(0,212,255,0.15), 0 12px 48px rgba(0,0,0,0.3);
+      border-color: rgba(0,255,224,0.35);
+    }
+    .pet-card:hover::before { opacity:1; }
+
+    .pet-avatar {
+      width:96px; height:96px; margin:0 auto 16px;
+      background: linear-gradient(135deg, rgba(0,255,224,0.06), rgba(255,45,149,0.06));
+      display:flex; align-items:center; justify-content:center; font-size:3.2rem;
+      border-radius: 10px; transition: all 0.4s; position:relative; cursor:pointer;
+      border: 2px solid rgba(0,255,224,0.15);
+      box-shadow: 0 0 16px rgba(0,255,224,0.08);
+    }
+    .pet-card:hover .pet-avatar {
+      transform: scale(1.08);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 28px rgba(0,255,224,0.25);
+    }
+    .pet-avatar::after {
+      content:""; position:absolute; inset:-2px; border-radius:12px; pointer-events:none;
+      opacity: 0; transition: opacity 0.4s;
+      box-shadow:
+        inset 2px 0 0 0 rgba(0,255,224,0.4), -2px 0 0 0 rgba(0,255,224,0.4),
+        inset 0 2px 0 0 rgba(0,255,224,0.4), 0 -2px 0 0 rgba(0,255,224,0.4);
+    }
+    .pet-card:hover .pet-avatar::after { opacity: 1; }
+
+    .pet-name {
+      font-size:1.1rem; font-weight:700; color:var(--text-primary);
+      margin-bottom:6px; letter-spacing:2px;
+    }
+    .pet-age {
+      display:inline-block; font-size:0.75rem; font-weight:600;
+      color:var(--neon-cyan); background:rgba(0,255,224,0.06);
+      padding:3px 14px; border-radius:20px; margin-bottom:16px; letter-spacing:2px;
+      border: 1px solid rgba(0,255,224,0.15);
+    }
+    .pet-btn {
+      display:inline-block; padding:9px 28px; font-size:0.8rem; font-weight:700;
+      letter-spacing:2px; text-decoration:none; border-radius:8px; cursor:pointer;
+      color:var(--neon-cyan); background:transparent;
+      border:1px solid rgba(0,255,224,0.35);
+      transition: all 0.3s; font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    .pet-btn:hover {
+      color:#fff; background:linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,255,224,0.1));
+      border-color:var(--neon-cyan); box-shadow:0 0 20px rgba(0,255,224,0.3);
+    }
+    .pet-btn:active { animation: neonFlash 0.6s ease-out; }
+
+    .pet-card.mine { border-color: rgba(180,77,255,0.3); }
+    .pet-card.mine .pet-name { color: var(--neon-purple); }
+
+    /* ===== Pet Detail ===== */
+    .pet-detail-page {
+      display:flex; align-items:center; justify-content:center;
+      padding:48px 24px; min-height:calc(100vh - 64px - 56px);
+    }
+    .detail-card {
+      background:var(--glass-bg); backdrop-filter:blur(12px);
+      border:1px solid var(--glass-border);
+      border-radius:16px; padding:48px 44px 40px;
+      box-shadow:0 8px 48px rgba(0,212,255,0.06);
+      max-width:520px; width:100%; text-align:center;
+    }
+    .back-link {
+      display:inline-block; text-decoration:none; color:var(--text-dim);
+      font-size:0.82rem; letter-spacing:2px; margin-bottom:28px;
+      transition: all 0.3s; font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    .back-link:hover { color:var(--neon-cyan); text-shadow: 0 0 8px rgba(0,255,224,0.4); }
+    .detail-avatar {
+      width:128px; height:128px; margin:0 auto 20px;
+      background:linear-gradient(135deg, rgba(0,255,224,0.08), rgba(255,45,149,0.08));
+      display:flex; align-items:center; justify-content:center; font-size:4.5rem;
+      border-radius:12px; position:relative;
+      border: 2px solid rgba(0,255,224,0.2);
+      box-shadow: 0 0 30px rgba(0,255,224,0.1);
+    }
+    .detail-name {
+      font-size:1.6rem; font-weight:900; letter-spacing:4px; margin-bottom:6px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .detail-breed { font-size:0.82rem; color:var(--text-dim); letter-spacing:2px; margin-bottom:24px; }
+    .stats-panel {
+      display:flex; flex-direction:column; gap:14px;
+      margin-bottom:28px; padding:20px 24px;
+      background:rgba(0,0,0,0.2); border-radius:10px;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+    .stat-row { display:flex; align-items:center; gap:12px; }
+    .stat-label { font-size:0.78rem; font-weight:600; color:var(--text-dim); width:56px; text-align:right; flex-shrink:0; letter-spacing:2px; }
+    .stat-bar-wrap { flex:1; height:12px; background:rgba(255,255,255,0.05); border-radius:6px; overflow:hidden; }
+    .stat-bar { height:100%; border-radius:6px; transition:width 0.5s; }
+    .stat-bar.hp { background:linear-gradient(90deg, #ff2d95, #ff6bb5); box-shadow: 0 0 8px rgba(255,45,149,0.5); }
+    .stat-bar.fullness { background:linear-gradient(90deg, #00d4ff, #00ffe0); box-shadow: 0 0 8px rgba(0,255,224,0.5); }
+    .stat-bar.level { background:linear-gradient(90deg, #b44dff, #c98dff); box-shadow: 0 0 8px rgba(180,77,255,0.5); }
+    .stat-bar.happiness { background:linear-gradient(90deg, #f9d56e, #f5b642); box-shadow: 0 0 8px rgba(245,182,66,0.5); }
+    .stat-val { font-size:0.78rem; font-weight:700; color:var(--text-primary); width:52px; text-align:left; flex-shrink:0; letter-spacing:1px; }
+
+    .action-btns { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+    .action-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:14px 28px; font-size:0.9rem; font-weight:700;
+      letter-spacing:2px; border:none; border-radius:10px; cursor:pointer;
+      transition: all 0.3s; font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    .action-btn.feed {
+      color:#fff; background:linear-gradient(135deg, #00d4ff, #0098cc);
+      box-shadow:0 0 20px rgba(0,212,255,0.3);
+    }
+    .action-btn.feed:hover { box-shadow:0 0 36px rgba(0,212,255,0.5); transform:translateY(-2px); }
+    .action-btn.feed:active { animation: neonFlash 0.6s ease-out; }
+    .action-btn.play {
+      color:#fff; background:linear-gradient(135deg, #ff2d95, #b44dff);
+      box-shadow:0 0 20px rgba(255,45,149,0.3);
+    }
+    .action-btn.play:hover { box-shadow:0 0 36px rgba(255,45,149,0.5); transform:translateY(-2px); }
+    .action-btn.play:active { animation: neonFlash 0.6s ease-out; }
+
+    .level-up-toast {
+      margin-top:16px; font-size:0.82rem; font-weight:700;
+      color:var(--neon-cyan); opacity:0; transition:opacity 0.4s;
+      letter-spacing:2px; text-shadow:0 0 10px rgba(0,255,224,0.5);
+    }
+    .level-up-toast.show { opacity:1; animation: toastPop 0.5s ease-out; }
+    @keyframes toastPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ===== My Pets ===== */
+    #mypets { padding: 64px 24px 80px; }
+    .mypets-empty, .mypets-login-hint { text-align:center; padding:80px 20px; }
+    .mypets-empty .empty-icon, .mypets-login-hint .hint-icon { font-size:4rem; margin-bottom:16px; filter:drop-shadow(0 0 12px rgba(0,255,224,0.3)); }
+    .mypets-empty h3, .mypets-login-hint h3 {
+      font-size:1.3rem; letter-spacing:3px; margin-bottom:8px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .mypets-empty p, .mypets-login-hint p { color:var(--text-dim); font-size:0.88rem; margin-bottom:20px; letter-spacing:1px; }
+
+    /* ===== Auth Modal ===== */
+    .modal-overlay {
+      display:none; position:fixed; inset:0; z-index:200;
+      background:rgba(8,2,20,0.8); backdrop-filter:blur(8px);
+      align-items:center; justify-content:center;
+    }
+    .modal-overlay.show { display:flex; animation: modalIn 0.3s ease-out; }
+    @keyframes modalIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background:var(--glass-bg); backdrop-filter:blur(20px);
+      border-radius:16px; width:420px; max-width:90vw;
+      padding:40px 36px 32px; position:relative;
+      border:1px solid var(--glass-border);
+      box-shadow:0 0 60px rgba(0,212,255,0.12);
+      animation: modalSlideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    @keyframes modalSlideIn {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-close {
+      position:absolute; top:14px; right:18px;
+      background:none; border:none; font-size:1.5rem; color:var(--text-dim);
+      cursor:pointer; transition: all 0.3s;
+    }
+    .modal-close:hover { color:var(--neon-pink); text-shadow: 0 0 8px rgba(255,45,149,0.5); }
+
+    .modal-tabs { display:flex; gap:0; margin-bottom:28px; border-bottom:1px solid rgba(255,255,255,0.08); }
+    .modal-tab {
+      flex:1; text-align:center; padding:10px 0; font-size:0.95rem; font-weight:700;
+      letter-spacing:3px; color:var(--text-dim); cursor:pointer;
+      border-bottom:2px solid transparent; margin-bottom:-1px;
+      transition: all 0.3s;
+      background:none; border-left:none; border-right:none; border-top:none;
+      font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    .modal-tab:hover { color:var(--neon-cyan); }
+    .modal-tab.active { color:var(--neon-cyan); border-bottom-color:var(--neon-cyan); text-shadow:0 0 8px rgba(0,255,224,0.3); }
+
+    .modal-form { display:none; flex-direction:column; gap:16px; }
+    .modal-form.active { display:flex; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group label { font-size:0.78rem; font-weight:600; color:var(--text-dim); letter-spacing:2px; }
+    .form-group input {
+      padding:12px 16px; font-size:0.9rem; border:1px solid rgba(255,255,255,0.1);
+      border-radius:8px; outline:none; transition: all 0.3s;
+      font-family:inherit; color:var(--text-primary); background:rgba(0,0,0,0.2);
+    }
+    .form-group input:focus {
+      border-color:var(--neon-cyan);
+      box-shadow:0 0 12px rgba(0,255,224,0.2), 0 0 0 3px rgba(0,255,224,0.08);
+    }
+    .form-error { font-size:0.78rem; color:#ff6b7a; min-height:18px; letter-spacing:1px; }
+    .modal-submit {
+      padding:13px 0; font-size:0.95rem; font-weight:700; letter-spacing:4px;
+      border:none; border-radius:8px; cursor:pointer; color:#fff;
+      background:linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+      box-shadow:0 0 20px rgba(255,45,149,0.3);
+      transition: all 0.3s; margin-top:4px;
+    }
+    .modal-submit:hover { box-shadow:0 0 36px rgba(255,45,149,0.5); transform:translateY(-1px); }
+    .modal-submit:active { animation: neonFlash 0.6s ease-out; }
+
+    /* ===== Footer ===== */
+    footer {
+      background:rgba(13,2,33,0.85); backdrop-filter:blur(8px);
+      border-top:1px solid var(--border-glow);
+      text-align:center; padding:18px 24px; color:var(--text-dim);
+      font-size:0.78rem; letter-spacing:2px;
+      font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+    }
+    footer span {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      font-weight:700;
+    }
+
+    html { scroll-behavior:smooth; }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d0221; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,255,224,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,255,224,0.4); }
+  </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="showPage('home');return false;">PixelPals</a>
+    <nav>
+      <ul>
+        <li><a href="#" onclick="showPage('home');return false;" class="active" data-page="home">首页</a></li>
+        <li><a href="#" onclick="showPage('pets');return false;" data-page="pets">宠物</a></li>
+        <li><a href="#" onclick="showPage('mypets');return false;" data-page="mypets">我的宠物</a></li>
+        <li><a href="#" data-page="about">关于</a></li>
+      </ul>
+      
+    </nav>
+  </div>
+</header>
+
+<!-- ===== Pages ===== -->
+<div class="page-wrapper">
+
+  <!-- Home -->
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="hero-icon">🐾</div>
+      <h1>PixelPals</h1>
+      <p class="subtitle">≡ 在像素世界中，遇见你的数字伙伴 ≡</p>
+      <div class="divider"></div>
+      <p>欢迎来到 PixelPals——在这里，每一只宠物都是由像素与情感编织而成的数字生命。领养、培育、互动，在清新多彩的像素宇宙中，开启属于你们的羁绊。</p>
+      <div class="btn-group">
+        <a href="#" class="btn btn-primary" onclick="showPage('pets');return false;">开始领养</a>
+        <a href="#" class="btn btn-outline">了解更多</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pet List -->
+  <section id="pets" class="page">
+    <div class="pets-header">
+      <h2>宠物列表</h2>
+      <p class="subtitle">≡ 挑选你的像素伙伴 ≡</p>
+      <div class="divider"></div>
+    </div>
+    <div class="pet-grid" id="petListGrid"></div>
+  </section>
+
+  <!-- My Pets -->
+  <section id="mypets" class="page">
+    <div class="pets-header">
+      <h2>我的宠物</h2>
+      <p class="subtitle">≡ 已领养的像素伙伴 ≡</p>
+      <div class="divider"></div>
+    </div>
+    <div id="mypetsContent"></div>
+  </section>
+
+  <!-- Detail Pages (dynamically filled) -->
+  <div id="detailContainer"></div>
+
+</div>
+
+<!-- ===== Footer ===== -->
+<footer>&copy; 2026 <span>PixelPals</span> — 赛博养宠 · 数字时代的陪伴</footer>
+
+<script>
+/* ===== Pet Data ===== */
+const PETS = [
+  { name:'橘崽', breed:'橘猫', emoji:'🐱', age:'3 个月' },
+  { name:'虎妞', breed:'狸花猫', emoji:'🐈', age:'3 个月' },
+  { name:'斑斑', breed:'奶牛猫', emoji:'😺', age:'3 个月' },
+  { name:'玄月', breed:'黑猫', emoji:'😼', age:'3 个月' },
+  { name:'豆豆', breed:'拉布拉多', emoji:'🐕', age:'5 个月' },
+  { name:'布丁', breed:'金毛', emoji:'🐶', age:'5 个月' },
+];
+const STORAGE_KEY = 'pixelpals_stats';
+
+const MAX_HP = 100, MAX_FULLNESS = 100, MAX_HAPPINESS = 100;
+const FEED_AMOUNT = 10, PLAY_HP = 10, PLAY_STREAK_PENALTY = 5;
+const EXP_PER_PLAY = 12, EXP_PER_LEVEL = 60;
+
+function defaultStats() { return { level:1,exp:0,hp:MAX_HP,fullness:50,happiness:50,playStreak:0 }; }
+
+/* GitHub Pages - local mode */
+
+);
+    authToken = data.token; currentUser = data.user;
+    localStorage.setItem(TOKEN_KEY, authToken);
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+    closeAuthModal(); showPage('home');
+  } catch(err) { document.getElementById('regError').textContent = err.message; }
+}
+
+/* ===== Auth Modal ===== */
+function void 0 { document.getElementById('authModal').classList.add('show'); }
+function closeAuthModal() { document.getElementById('authModal').classList.remove('show'); }
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.modal-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.modal-form').forEach(function(f){ f.classList.remove('active'); });
+  if (tab === 'login') {
+    document.querySelector('.modal-tab:nth-child(1)').classList.add('active');
+    document.getElementById('loginForm').classList.add('active');
+  } else {
+    document.querySelector('.modal-tab:nth-child(2)').classList.add('active');
+    document.getElementById('registerForm').classList.add('active');
+  }
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('regError').textContent = '';
+}
+
+/* ===== Render Pet List ===== */
+function renderPetList() {
+  var html = '';
+  for (var i = 0; i < PETS.length; i++) {
+    var p = PETS[i];
+    html += '<div class="pet-card">' +
+      '<div class="pet-avatar" onclick="showPetDetail(' + i + ')">' + p.emoji + '</div>' +
+      '<div class="pet-name">' + p.name + '</div>' +
+      '<span class="pet-age">' + p.age + '</span>' +
+      '<div><a href="#" class="pet-btn" onclick="showPetDetail(' + i + ');return false;">互 动</a></div>' +
+    '</div>';
+  }
+  document.getElementById('petListGrid').innerHTML = html;
+}
+
+/* ===== Pet Stats (localStorage) ===== */
+let petStats = (function(){
+  try { var r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e){}
+  var s = []; for(var i=0;i<6;i++) s.push(defaultStats()); return s;
+})();
+for(var i=0;i<petStats.length;i++){ if(petStats[i].playStreak===undefined) petStats[i].playStreak=0; if(petStats[i].happiness===undefined) petStats[i].happiness=50; }
+
+function saveLocalStats(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(petStats)); }
+
+function updateDetailUI(i){
+  var s=petStats[i];
+  var el=document.getElementById('detail-'+i);
+  if(!el) return;
+  document.getElementById('lvl-val-'+i).textContent='Lv.'+s.level;
+  document.getElementById('lvl-bar-'+i).style.width=Math.round((s.exp/EXP_PER_LEVEL)*100)+'%';
+  document.getElementById('hp-val-'+i).textContent=s.hp+'/'+MAX_HP;
+  document.getElementById('hp-bar-'+i).style.width=(s.hp/MAX_HP*100)+'%';
+  document.getElementById('ful-val-'+i).textContent=s.fullness+'/'+MAX_FULLNESS;
+  document.getElementById('hap-val-'+i).textContent=s.happiness+'/'+MAX_HAPPINESS;
+  document.getElementById('hap-bar-'+i).style.width=(s.happiness/MAX_HAPPINESS*100)+'%';
+  document.getElementById('ful-bar-'+i).style.width=(s.fullness/MAX_FULLNESS*100)+'%';
+}
+
+/* ===== Render Detail Pages ===== */
+function renderDetailPages(){
+  var html='';
+  for(var i=0;i<PETS.length;i++){
+    var p=PETS[i];
+    html+='<section id="detail-'+i+'" class="page"><div class="pet-detail-page"><div class="detail-card">'+
+      '<a href="#" class="back-link" onclick="showPage(\'pets\');return false;">← 返回列表</a>'+
+      '<div class="detail-avatar">'+p.emoji+'</div>'+
+      '<div class="detail-name">'+p.name+'</div>'+
+      '<div class="detail-breed">'+p.breed+' · '+p.age+'</div>'+
+      '<div class="stats-panel">'+
+        '<div class="stat-row"><span class="stat-label">等级</span><div class="stat-bar-wrap"><div class="stat-bar level" id="lvl-bar-'+i+'" style="width:0%"></div></div><span class="stat-val" id="lvl-val-'+i+'">Lv.1</span></div>'+
+        '<div class="stat-row"><span class="stat-label">生命值</span><div class="stat-bar-wrap"><div class="stat-bar hp" id="hp-bar-'+i+'" style="width:100%"></div></div><span class="stat-val" id="hp-val-'+i+'">100/100</span></div>'+
+        '<div class="stat-row"><span class="stat-label">开心度</span><div class="stat-bar-wrap"><div class="stat-bar happiness" id="hap-bar-'+i+'" style="width:50%"></div></div><span class="stat-val" id="hap-val-'+i+'">50/100</span></div>'+
+        '<div class="stat-row"><span class="stat-label">饱食度</span><div class="stat-bar-wrap"><div class="stat-bar fullness" id="ful-bar-'+i+'" style="width:50%"></div></div><span class="stat-val" id="ful-val-'+i+'">50/100</span></div>'+
+      '</div>'+
+      '<div class="action-btns">'+
+        '<button class="action-btn feed" onclick="feedPet('+i+')">🍖 喂食</button>'+
+        '<button class="action-btn play" onclick="playPet('+i+')">🎾 玩耍</button>'+
+      '</div>'+
+      '<div class="level-up-toast" id="toast-'+i+'">⬆ 升级了！</div>'+
+    '</div></div></section>';
+  }
+  document.getElementById('detailContainer').innerHTML=html;
+}
+
+function feedPet(i){
+  var s=petStats[i];
+  if(s.fullness>=MAX_FULLNESS) return;
+  s.fullness=Math.min(MAX_FULLNESS,s.fullness+FEED_AMOUNT);
+  s.playStreak=0;
+  saveLocalStats(); updateDetailUI(i);
+  
+}
+
+function playPet(i){
+  var s=petStats[i];
+  if(s.hp>=MAX_HP && s.exp>=EXP_PER_LEVEL) return;
+  s.hp=Math.min(MAX_HP,s.hp+PLAY_HP); s.happiness=Math.min(MAX_HAPPINESS,s.happiness+10);
+  s.exp+=EXP_PER_PLAY;
+  var leveled=false;
+  while(s.exp>=EXP_PER_LEVEL){ s.exp-=EXP_PER_LEVEL; s.level++; leveled=true; }
+  s.playStreak=(s.playStreak||0)+1;
+  if(s.playStreak>=2){ s.fullness=Math.max(0,s.fullness-PLAY_STREAK_PENALTY); s.playStreak=0; }
+  saveLocalStats(); updateDetailUI(i);
+  if(leveled){
+    var toast=document.getElementById('toast-'+i);
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); },1500);
+  }
+  
+}
+
+  if(!serverId) return;
+  try {
+    var s=petStats[i];
+    await apiCall('PUT','/api/pets/'+serverId,{level:s.level,exp:s.exp,hp:s.hp,fullness:s.fullness,happiness:s.happiness,playStreak:s.playStreak});
+  } catch(e){ /* ignore */ }
+}
+
+/* ===== My Pets Page ===== */
+async function renderMyPets(){
+  var container=document.getElementById('mypetsContent');
+  if(!/* nop */ function(){return false}()){
+    container.innerHTML='<div class="mypets-login-hint"><div class="hint-icon">🔐</div><h3>尚未登录</h3><p>登录后可查看已领养的宠物</p><button class="btn btn-primary" onclick="void 0">去登录</button></div>';
+    return;
+  }
+  try {
+    var data=await apiCall('GET','/api/pets');
+    var pets=data.pets;
+    if(!pets||pets.length===0){
+      container.innerHTML='<div class="mypets-empty"><div class="empty-icon">📭</div><h3>还没有宠物</h3><p>去宠物列表逛逛，领养你的第一只像素伙伴吧</p><a href="#" class="btn btn-primary" onclick="showPage(\'pets\');return false;">去领养</a></div>';
+      return;
+    }
+    var html='<div class="pet-grid">';
+    for(var i=0;i<pets.length;i++){
+      var p=pets[i];
+      serverPetIds[p.petIndex]=p._id;
+      petStats[p.petIndex]={level:p.level,exp:p.exp,hp:p.hp,fullness:p.fullness,playStreak:p.playStreak||0};
+      html+='<div class="pet-card mine">'+
+        '<div class="pet-avatar" onclick="showPetDetail('+p.petIndex+')">'+p.emoji+'</div>'+
+        '<div class="pet-name">'+p.name+'</div>'+
+        '<span class="pet-age">Lv.'+p.level+'</span>'+
+        '<div><a href="#" class="pet-btn" onclick="showPetDetail('+p.petIndex+');return false;">互 动</a></div>'+
+      '</div>';
+    }
+    html+='</div>';
+    container.innerHTML=html;
+    saveLocalStats();
+  } catch(e){
+    container.innerHTML='<div class="mypets-empty"><div class="empty-icon">⚠️</div><h3>加载失败</h3><p>'+e.message+'</p></div>';
+  }
+}
+
+/* ===== Page Navigation ===== */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var target=document.getElementById(id);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('nav a[data-page]').forEach(function(a){ a.classList.remove('active'); });
+  var navLink=document.querySelector('nav a[data-page="'+id+'"]');
+  if(navLink) navLink.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='mypets') renderMyPets();
+}
+
+function showPetDetail(i){
+  updateDetailUI(i);
+  showPage('detail-'+i);
+  
+}
+
+/* ===== Init ===== */
+
+renderPetList();
+renderDetailPages();
+for(var i=0;i<6;i++) updateDetailUI(i);
+
+var hash=window.location.hash.replace('#','');
+if(hash&&document.getElementById(hash)) showPage(hash);
+</script>
+</body>
+</html>

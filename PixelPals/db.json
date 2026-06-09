@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "_id": "1",
+      "username": "testuser",
+      "password": "$2a$10$O893PMuIG6dzw0u6h2RIi.E7/rsaHa8L5Ohq.4O5uv19uPW/xQc/G",
+      "createdAt": "2026-06-09T07:46:39.114Z"
+    },
+    {
+      "_id": "2",
+      "username": "Chaos",
+      "password": "$2a$10$r66J3okQ1szcx5Bmb9jSaOo/dlW2RfJzZEMnlHos4MIanqR85Ou6.",
+      "createdAt": "2026-06-09T07:52:10.740Z"
+    }
+  ],
+  "pets": [],
+  "idCounter": 3
+}
